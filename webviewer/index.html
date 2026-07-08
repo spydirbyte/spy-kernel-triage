@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spy-kernel-triage // trace report</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="blueprint-grid"></div>
+<div class="scanline"></div>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <span class="mark">&#9670;</span>
+    <div class="masthead-text">
+      <div class="masthead-title">SPY-KERNEL-TRIAGE</div>
+      <div class="masthead-sub">reachability trace report</div>
+    </div>
+  </div>
+  <div class="load-row">
+    <label class="file-btn">
+      LOAD REPORT.JSON
+      <input type="file" id="file-input" accept="application/json">
+    </label>
+    <span id="load-status">no report loaded</span>
+  </div>
+</header>
+
+<div id="summary-bar" class="summary-bar" style="display:none;">
+  <div class="summary-pill verdict-REACHABLE">
+    <span class="pill-led"></span>
+    <span id="count-reachable">0</span> REACHABLE
+  </div>
+  <div class="summary-pill verdict-POSSIBLY_REACHABLE">
+    <span class="pill-led"></span>
+    <span id="count-possibly">0</span> POSSIBLY REACHABLE
+  </div>
+  <div class="summary-pill verdict-NO_PATH_FOUND">
+    <span class="pill-led"></span>
+    <span id="count-nopath">0</span> NO PATH FOUND
+  </div>
+  <div class="summary-pill verdict-UNKNOWN">
+    <span class="pill-led"></span>
+    <span id="count-unknown">0</span> UNKNOWN
+  </div>
+</div>
+
+<div id="filter-row" class="filter-row" style="display:none;">
+  <button class="filter-btn active" data-filter="all">ALL</button>
+  <button class="filter-btn" data-filter="REACHABLE">REACHABLE</button>
+  <button class="filter-btn" data-filter="POSSIBLY_REACHABLE">POSSIBLY REACHABLE</button>
+  <button class="filter-btn" data-filter="NO_PATH_FOUND">NO PATH FOUND</button>
+  <button class="filter-btn" data-filter="UNKNOWN">UNKNOWN</button>
+</div>
+
+<main id="findings-container"></main>
+
+<footer class="site-footer">developed by SPYDIRBYTE</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

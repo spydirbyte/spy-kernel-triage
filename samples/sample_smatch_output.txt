@@ -1,0 +1,6 @@
+drivers/foo/bar.c:142 vulnerable_ioctl() warn: variable dereferenced before check 'ptr' (see line 140)
+drivers/foo/bar.c:200 other_function() error: potential null dereference 'data'.
+net/core/dev.c:1523 dev_queue_xmit() info: some informational note
+drivers/foo/bar.c:88 helper_func() warn: signedness issue in comparison 'x'
+this is not a valid smatch line and should be skipped
+drivers/foo/baz.c:55 dead_code_func() warn: unreachable code detected

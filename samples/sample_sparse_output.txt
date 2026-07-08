@@ -1,0 +1,5 @@
+drivers/foo/bar.c:142:9: warning: incorrect type in assignment (different address spaces)
+drivers/foo/bar.c:142:9:    expected void *ptr
+drivers/foo/bar.c:142:9:    got void [noderef] <asn:1>*data
+net/core/dev.c:88:5: warning: symbol 'internal_helper' was not declared. Should it be static?
+drivers/foo/baz.c:12:1: error: undefined identifier 'FOO_MAGIC'

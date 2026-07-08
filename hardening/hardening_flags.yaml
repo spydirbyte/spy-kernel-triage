@@ -1,0 +1,50 @@
+# Curated kernel hardening options and which finding categories they're
+# relevant to. This is a starting set, not exhaustive - extend it for
+# options specific to your kernel version/architecture. See also the
+# standalone kernel-hardening-checker project for a much more complete
+# reference list if you want to cross-check or expand this.
+
+flags:
+  - option: CONFIG_RANDOMIZE_BASE
+    description: "KASLR - randomizes kernel base address, raising the bar for any exploit that needs to know/guess kernel addresses"
+    relevant_categories: [null_deref, buffer_overflow, use_after_free, double_free]
+
+  - option: CONFIG_STACKPROTECTOR_STRONG
+    description: "Stack canary on functions with local arrays/buffers - can catch stack buffer overflows before they corrupt a return address"
+    relevant_categories: [buffer_overflow]
+
+  - option: CONFIG_CFI_CLANG
+    description: "Clang Control-Flow Integrity - restricts indirect calls (including through corrupted function pointers) to a validated set of targets"
+    relevant_categories: [use_after_free, buffer_overflow, type_mismatch]
+
+  - option: CONFIG_HARDENED_USERCOPY
+    description: "Bounds-checks copy_to_user/copy_from_user against the actual size of the object being copied"
+    relevant_categories: [buffer_overflow, integer_overflow]
+
+  - option: CONFIG_SLAB_FREELIST_HARDENED
+    description: "Adds integrity checks to slab freelist pointers, making freelist-corruption exploitation of UAF/double-free bugs harder"
+    relevant_categories: [use_after_free, double_free]
+
+  - option: CONFIG_SLAB_FREELIST_RANDOM
+    description: "Randomizes slab freelist ordering, making heap-layout-dependent exploitation less reliable"
+    relevant_categories: [use_after_free, double_free, buffer_overflow]
+
+  - option: CONFIG_STRICT_KERNEL_RWX
+    description: "Enforces W^X on kernel memory - code sections aren't writable, data sections aren't executable"
+    relevant_categories: [buffer_overflow, use_after_free]
+
+  - option: CONFIG_INIT_STACK_ALL_ZERO
+    description: "Zero-initializes all stack variables, closing off uninitialized-stack-memory info leaks and some uninitialized-use bugs"
+    relevant_categories: [uninitialized]
+
+  - option: CONFIG_KASAN
+    description: "KernelAddressSanitizer - a debug/development build option, not typically enabled in production, but relevant if this build has it on for testing"
+    relevant_categories: [use_after_free, double_free, buffer_overflow, memory_leak]
+
+  - option: CONFIG_LOCKDEP
+    description: "Runtime lock-ordering/deadlock detector - a debug build option that helps catch locking bugs during testing, not a production exploit mitigation"
+    relevant_categories: [locking]
+
+  - option: CONFIG_DEBUG_ATOMIC_SLEEP
+    description: "Catches sleeping-while-atomic bugs at runtime - debug build option"
+    relevant_categories: [locking]

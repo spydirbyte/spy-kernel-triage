@@ -1,0 +1,4 @@
+clang==18.1.8
+libclang==18.1.1
+PyYAML==6.0.3
+Flask==3.0.3

@@ -1,0 +1,3 @@
+drivers/foo/bar.c:142:1-7: ERROR: missing null check on ptr
+drivers/foo/bar.c:200:5-12: WARNING: possible use after free
+net/core/dev.c:50:1-3: INFO: candidate for const annotation

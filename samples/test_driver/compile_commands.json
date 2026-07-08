@@ -1,0 +1,7 @@
+[
+  {
+    "directory": "/home/claude/spy-kernel-triage/samples/test_driver",
+    "command": "gcc -c driver.c -std=c11",
+    "file": "/home/claude/spy-kernel-triage/samples/test_driver/driver.c"
+  }
+]

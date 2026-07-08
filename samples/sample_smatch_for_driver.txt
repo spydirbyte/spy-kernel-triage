@@ -1,0 +1,2 @@
+samples/test_driver/driver.c:9 helper_func() warn: variable dereferenced before check 'x'
+samples/test_driver/driver.c:35 dead_code_func() warn: unreachable code path detected

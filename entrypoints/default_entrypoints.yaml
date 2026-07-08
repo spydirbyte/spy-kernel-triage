@@ -1,0 +1,160 @@
+# Known kernel entry-point patterns, organized by subsystem/mechanism.
+# This is a broad starting set covering the common ways userspace reaches
+# driver code - it is NOT a complete map of every entry point in every
+# subsystem. Add patterns specific to what you're actually triaging;
+# an incomplete registry is the single biggest source of false
+# NO_PATH_FOUND verdicts this tool can produce.
+
+name_patterns:
+  # --- syscalls (direct + compat + arch-specific wrappers) ---
+  - pattern: '^__do_sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall - no single default, check per-syscall capability requirements"
+  - pattern: '^__se_sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall"
+  - pattern: '^__x64_sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall - x86-64 native entry wrapper"
+  - pattern: '^__ia32_sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall - 32-bit compat entry wrapper, worth checking separately from the native path"
+  - pattern: '^__x64_compat_sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall - 64-bit compat entry wrapper"
+  - pattern: '^sys_'
+    entry_type: syscall
+    default_privilege: "varies by syscall - older-style direct syscall function name"
+
+  # --- netlink ---
+  - pattern: '_netlink_rcv$'
+    entry_type: netlink
+    default_privilege: "often requires CAP_NET_ADMIN - verify per-handler"
+  - pattern: '_doit$'
+    entry_type: netlink_genl
+    default_privilege: "generic netlink command handler - check the genl_ops policy/flags for the actual privilege requirement"
+  - pattern: '_dumpit$'
+    entry_type: netlink_genl
+    default_privilege: "generic netlink dump handler - usually read-only but verify"
+
+  # --- device probe/enumeration (not directly attacker-reachable from
+  #     userspace on their own, but relevant if a flagged site is only
+  #     reachable via a crafted/malicious device, e.g. USB/PCI fuzzing) ---
+  - pattern: '_probe$'
+    entry_type: device_probe
+    default_privilege: "kernel-internal device enumeration - reachable by a physically/logically attached malicious device, not directly by unprivileged userspace"
+  - pattern: '_disconnect$'
+    entry_type: device_disconnect
+    default_privilege: "kernel-internal - same caveat as device_probe"
+
+  # --- USB completion callbacks (attacker-controlled if the device is malicious) ---
+  - pattern: '_complete$'
+    entry_type: usb_urb_completion
+    default_privilege: "runs in interrupt/tasklet context on URB completion - attacker-controlled if the USB device itself is malicious"
+
+dispatch_fields:
+  # --- character devices / general file_operations ---
+  - field: unlocked_ioctl
+    entry_type: ioctl
+    default_privilege: "depends on device node permissions - check udev rules / device file mode"
+  - field: compat_ioctl
+    entry_type: ioctl
+    default_privilege: "depends on device node permissions - 32-bit compat path, verify separately from unlocked_ioctl"
+  - field: open
+    entry_type: file_open
+    default_privilege: "depends on device node permissions"
+  - field: release
+    entry_type: file_close
+    default_privilege: "depends on device node permissions"
+  - field: read
+    entry_type: file_read
+    default_privilege: "depends on device node permissions"
+  - field: write
+    entry_type: file_write
+    default_privilege: "depends on device node permissions"
+  - field: read_iter
+    entry_type: file_read
+    default_privilege: "depends on device node permissions - iov_iter-based read path"
+  - field: write_iter
+    entry_type: file_write
+    default_privilege: "depends on device node permissions - iov_iter-based write path"
+  - field: mmap
+    entry_type: file_mmap
+    default_privilege: "depends on device node permissions"
+  - field: poll
+    entry_type: file_poll
+    default_privilege: "depends on device node permissions"
+  - field: fasync
+    entry_type: file_fasync
+    default_privilege: "depends on device node permissions"
+
+  # --- sysfs / kobject attributes ---
+  - field: show
+    entry_type: sysfs_show
+    default_privilege: "typically world-readable unless the sysfs attribute mode restricts it - check the actual mode bits, not just this default"
+  - field: store
+    entry_type: sysfs_store
+    default_privilege: "typically requires root/CAP_SYS_ADMIN via sysfs attribute mode - verify actual mode bits, some are group-writable"
+
+  # --- procfs (struct proc_ops on modern kernels, not file_operations) ---
+  - field: proc_open
+    entry_type: procfs
+    default_privilege: "depends on the proc entry's registered permissions"
+  - field: proc_read
+    entry_type: procfs
+    default_privilege: "depends on the proc entry's registered permissions"
+  - field: proc_write
+    entry_type: procfs
+    default_privilege: "often requires CAP_SYS_ADMIN for writable /proc entries, but check the actual registration"
+  - field: proc_ioctl
+    entry_type: procfs
+    default_privilege: "depends on the proc entry's registered permissions"
+
+  # --- seq_file (backs a lot of /proc read paths) ---
+  - field: start
+    entry_type: seq_file_read
+    default_privilege: "depends on what registers this seq_operations struct - usually a /proc read path"
+  - field: next
+    entry_type: seq_file_read
+    default_privilege: "same as start - part of the same seq_file iteration"
+
+  # --- network device ops ---
+  - field: ndo_start_xmit
+    entry_type: netdev_tx
+    default_privilege: "reachable by anything that can send a packet through this interface - privilege depends on interface access, not root by default"
+  - field: ndo_do_ioctl
+    entry_type: netdev_ioctl
+    default_privilege: "SIOC* ioctls - some require CAP_NET_ADMIN, some don't, check the specific cmd"
+  - field: ndo_siocdevprivate
+    entry_type: netdev_ioctl
+    default_privilege: "private SIOC ioctl - driver-defined privilege, often under-checked, worth extra scrutiny"
+
+  # --- ethtool (reachable via SIOCETHTOOL, typically privileged) ---
+  - field: get_settings
+    entry_type: ethtool
+    default_privilege: "usually requires CAP_NET_ADMIN for anything beyond basic info"
+  - field: set_settings
+    entry_type: ethtool
+    default_privilege: "requires CAP_NET_ADMIN"
+
+  # --- block devices ---
+  - field: submit_bio
+    entry_type: block_io
+    default_privilege: "reachable by anything with access to the block device node"
+  - field: ioctl
+    entry_type: block_ioctl
+    default_privilege: "depends on block device node permissions"
+
+  # --- V4L2 (video devices - large ioctl surface, common source of bugs) ---
+  - field: vidioc_querycap
+    entry_type: v4l2_ioctl
+    default_privilege: "depends on /dev/videoN node permissions"
+  - field: vidioc_s_fmt_vid_cap
+    entry_type: v4l2_ioctl
+    default_privilege: "depends on /dev/videoN node permissions - format-setting path, historically a common bug source"
+
+  # --- misc/platform device registration (usually just file_operations
+  #     under the hood, listed separately for clarity when grepping) ---
+  - field: probe
+    entry_type: device_probe
+    default_privilege: "kernel-internal, not directly attacker-reachable from userspace without a separate driver bug"

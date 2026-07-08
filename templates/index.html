@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>spy-kernel-triage</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="blueprint-grid"></div>
+<div class="scanline"></div>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <span class="mark">&#9670;</span>
+    <div class="masthead-text">
+      <div class="masthead-title">SPY-KERNEL-TRIAGE</div>
+      <div class="masthead-sub">reachability trace console</div>
+    </div>
+  </div>
+  <div class="load-row">
+    <label class="file-btn" id="load-existing-btn">
+      LOAD EXISTING REPORT.JSON
+      <input type="file" id="file-input" accept="application/json">
+    </label>
+    <span id="load-status">no report loaded</span>
+  </div>
+</header>
+
+<!-- RUN TRACE panel -->
+<section class="run-panel" id="run-panel">
+  <div class="run-panel-head">
+    <span class="run-panel-title">RUN NEW TRACE</span>
+    <button class="run-panel-toggle" id="run-panel-toggle">&#9650; collapse</button>
+  </div>
+  <div class="run-panel-body" id="run-panel-body">
+
+    <div class="run-grid">
+      <div class="field">
+        <label>SMATCH OUTPUT (optional)</label>
+        <input type="file" id="input-file-smatch">
+      </div>
+      <div class="field">
+        <label>SPARSE OUTPUT (optional)</label>
+        <input type="file" id="input-file-sparse">
+      </div>
+      <div class="field">
+        <label>COCCINELLE OUTPUT (optional)</label>
+        <input type="file" id="input-file-coccinelle">
+      </div>
+    </div>
+
+    <div class="run-grid">
+      <div class="field">
+        <label>COMPILE_COMMANDS.JSON PATH <span class="req">required</span></label>
+        <input type="text" id="input-compile-commands" placeholder="/path/to/kernel/compile_commands.json">
+      </div>
+      <div class="field">
+        <label>SUBSYSTEM FILTER (optional)</label>
+        <input type="text" id="input-subsystem" placeholder="drivers/net/wireless/your_driver">
+      </div>
+      <div class="field">
+        <label>KERNEL .CONFIG PATH (optional)</label>
+        <input type="text" id="input-kernel-config" placeholder="/path/to/kernel/.config">
+      </div>
+    </div>
+
+    <div class="run-grid">
+      <div class="field">
+        <label>ENTRYPOINTS.YAML PATH</label>
+        <input type="text" id="input-entrypoints" value="entrypoints/default_entrypoints.yaml">
+      </div>
+      <div class="field">
+        <label>LIBCLANG.SO PATH (optional, auto-detected if blank)</label>
+        <input type="text" id="input-libclang" placeholder="leave blank to auto-detect">
+      </div>
+      <div class="field">
+        <label>LINE MERGE WINDOW</label>
+        <input type="text" id="input-line-window" value="3">
+      </div>
+    </div>
+
+    <button class="btn-run" id="btn-run-trace">RUN TRACE &#9656;</button>
+    <div id="run-status" class="run-status"></div>
+  </div>
+</section>
+
+<div id="summary-bar" class="summary-bar" style="display:none;">
+  <div class="summary-pill verdict-REACHABLE">
+    <span class="pill-led"></span>
+    <span id="count-reachable">0</span> REACHABLE
+  </div>
+  <div class="summary-pill verdict-POSSIBLY_REACHABLE">
+    <span class="pill-led"></span>
+    <span id="count-possibly">0</span> POSSIBLY REACHABLE
+  </div>
+  <div class="summary-pill verdict-NO_PATH_FOUND">
+    <span class="pill-led"></span>
+    <span id="count-nopath">0</span> NO PATH FOUND
+  </div>
+  <div class="summary-pill verdict-UNKNOWN">
+    <span class="pill-led"></span>
+    <span id="count-unknown">0</span> UNKNOWN
+  </div>
+</div>
+
+<div id="filter-row" class="filter-row" style="display:none;">
+  <button class="filter-btn active" data-filter="all">ALL</button>
+  <button class="filter-btn" data-filter="REACHABLE">REACHABLE</button>
+  <button class="filter-btn" data-filter="POSSIBLY_REACHABLE">POSSIBLY REACHABLE</button>
+  <button class="filter-btn" data-filter="NO_PATH_FOUND">NO PATH FOUND</button>
+  <button class="filter-btn" data-filter="UNKNOWN">UNKNOWN</button>
+</div>
+
+<main id="findings-container"></main>
+
+<footer class="site-footer">developed by SPYDIRBYTE</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
